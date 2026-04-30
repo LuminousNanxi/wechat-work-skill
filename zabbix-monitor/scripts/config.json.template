@@ -1,0 +1,4 @@
+{
+  "zabbix_url": "https://your-zabbix-server/zabbix",
+  "api_token": "your-api-token-here"
+}

@@ -1,0 +1,5 @@
+{
+  "corpid": "your_corpid_here",
+  "secret": "your_secret_here",
+  "private_key_path": "private_key.pem"
+}
