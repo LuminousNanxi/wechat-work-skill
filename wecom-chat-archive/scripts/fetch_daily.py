@@ -283,7 +283,7 @@ def main():
             new_msg['room_name'] = group_cache.get(msg.get('roomid', ''), msg.get('roomid', ''))
             enriched.append(new_msg)
         
-        # 按群保存（覆盖模式，不合并历史）
+        # 按群保存（追加模式，合并历史）
         groups = {}
         for msg in enriched:
             room_name = msg.get('room_name', 'unknown')
@@ -296,11 +296,26 @@ def main():
             filename = f"{safe_name}_{date_str}.json"
             filepath = os.path.join(log_dir, filename)
             
-            # 覆盖模式：只保存当天的消息
-            with open(filepath, 'w', encoding='utf-8') as f:
-                json.dump(msgs, f, ensure_ascii=False, indent=2)
+            # 追加模式：读取已有消息，合并（去重）
+            existing = []
+            if os.path.exists(filepath):
+                try:
+                    with open(filepath, 'r', encoding='utf-8') as f:
+                        existing = json.load(f)
+                except:
+                    existing = []
             
-            print(f"[SAVE] 已保存 {len(msgs)} 条消息到: {filename}", file=sys.stderr)
+            # 去重：基于时间和内容
+            existing_keys = {(m.get('time', ''), m.get('content', '')) for m in existing}
+            new_msgs = [m for m in msgs if (m.get('time', ''), m.get('content', '')) not in existing_keys]
+            
+            if new_msgs:
+                all_msgs = existing + new_msgs
+                with open(filepath, 'w', encoding='utf-8') as f:
+                    json.dump(all_msgs, f, ensure_ascii=False, indent=2)
+                print(f"[SAVE] 已追加 {len(new_msgs)} 条新消息到: {filename} (总计: {len(all_msgs)})", file=sys.stderr)
+            else:
+                print(f"[INFO] 没有新消息需要追加到: {filename}", file=sys.stderr)
     
     # 更新状态
     state['last_seq'] = max_seq
