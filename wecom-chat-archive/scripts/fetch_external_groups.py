@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
 企业微信聊天记录（外部群专用）：
@@ -272,7 +272,10 @@ def filter_and_enrich(messages, debug_file=None):
     for msg in external_messages:
         new_msg = {}
         
-        # 0. 消息ID（用于去重） - 已移除，不输出
+        # 0. 保留seq用于状态更新（不输出到最终文件，但在状态更新时使用）
+        new_msg['_seq'] = msg.get('seq', 0)
+        
+        # 1. 消息ID（用于去重） - 已移除，不输出
         # new_msg['msgid'] = msg.get('msgid', '')
         
         # 1. 用户名（from_name）

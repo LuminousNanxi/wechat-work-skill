@@ -177,8 +177,9 @@ class WeComChatArchive:
                 
                 if plain_text:
                     msg_obj = json.loads(plain_text)
-                    msg_obj['_seq'] = item.get('seq')
-                    msg_obj['_msgid'] = item.get('msgid')
+                    # 修复：直接访问 seq，如果不存在则用 0
+                    msg_obj['_seq'] = item['seq'] if 'seq' in item else 0
+                    msg_obj['_msgid'] = item.get('msgid', '')
                     decrypted_messages.append(msg_obj)
                 
             except Exception as e:
